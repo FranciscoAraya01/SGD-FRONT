@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sistema de Denuncias</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"/>
+  <link rel="stylesheet" href="css/estilos.css"/>
+
+  <!-- JS funcional -->
+  <script defer src="js/SistemaSGD.js"></script>
+  <script defer src="js/index.js"></script>
+
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg shadow">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <img src="img/muni.png" alt="Logo" class="me-3"/>
+      <span>Sistema de Gestión de Denuncias</span>
+    </a>
+    <div class="ms-auto">
+      <button class="btn btn-funcionario d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#funcionarioModal">
+        <i class="bi bi-person-badge-fill me-2"></i> Acceso de Funcionarios
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Descripción y botones -->
+<div class="container mt-5 text-center">
+  <div class="alert alert-info text-center">
+    Use los siguientes botones para crear una nueva denuncia o consultar el estado de una denuncia existente mediante su número de rastreo.
+  </div>
+
+  <button class="btn btn-aceptar me-3" id="btnCrearDenuncia">
+    <i class="bi bi-plus-circle me-2"></i> Crear Denuncia
+  </button>
+  <button class="btn btn-aceptar" id="btnSeguimiento">
+    <i class="bi bi-search me-2"></i> Seguimiento de Denuncia
+  </button>
+</div>
+
+<!-- Crear Denuncia -->
+<div class="container mt-4 d-none" id="seccionCrearDenuncia">
+  <!-- Verificación -->
+  <div class="card shadow p-4 mb-4">
+    <h3 class="mb-3">Verificación de Usuario</h3>
+    <form id="verificacionForm">
+      <div class="mb-3">
+        <label class="form-label">Nombre Completo</label>
+        <input type="text" id="nombreCiudadano" class="form-control" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Identificación (00-0000-0000)</label>
+        <input type="text" id="identificacion" class="form-control" placeholder="00-0000-0000" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Correo electrónico</label>
+        <input type="email" id="correoElectronico" class="form-control" required />
+      </div>
+      <button type="button" id="enviarCodigo" class="btn btn-aceptar">Enviar Código</button>
+<!--      <button type="submit" class="btn btn-primary me-2"><i class="bi bi-floppy-fill"></i> guardar</button>-->
+
+      <div class="mt-3">
+        <label class="form-label">Ingrese el código recibido</label>
+        <input type="text" id="codigoVerificacion" class="form-control" placeholder="Código"/>
+        <button type="button" id="verificarCodigo" class="btn btn-aceptar mt-2">Verificar</button>
+        <p class="text-danger mt-2 d-none" id="mensajeCodigo">Código incorrecto</p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Formulario de Denuncia -->
+  <div class="card shadow p-4 mb-4 d-none" id="formDenuncia">
+    <h3 class="mb-3">Formulario de Denuncia</h3>
+    <form id="denunciaForm">
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Dirección Exacta</label>
+          <input type="text" id="direccion" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">GIS (opcional)</label>
+          <input type="text" id="gis" class="form-control" />
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Categorías</label><br />
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="cat1" value="Ruido"/>
+          <label class="form-check-label" for="cat1">Ruido</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="cat2" value="Contaminación"/>
+          <label class="form-check-label" for="cat2">Contaminación</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="checkbox" id="cat3" value="Animales"/>
+          <label class="form-check-label" for="cat3">Animales</label>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Descripción de la denuncia</label>
+        <textarea id="descripcion" class="form-control" rows="4" required></textarea>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Evidencia fotográfica (opcional)</label>
+        <input type="file" id="evidencia" class="form-control" accept=".jpg,.png" multiple />
+        <small class="text-muted">Máx. 10MB por archivo (.jpg, .png)</small>
+      </div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="anonimato"/>
+        <label class="form-check-label" for="anonimato">Deseo mantener el anonimato</label>
+      </div>
+      <div class="text-center mt-4">
+        <button type="submit" class="btn btn-aceptar me-2">Enviar</button>
+        <button type="reset" class="btn btn-cancelar">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Seguimiento de Denuncia -->
+<div id="seccionSeguimiento" class="d-none">
+  <div class="card shadow p-4 mb-4">
+    <h3 class="text-center mb-4">Rastreo de Denuncia</h3>
+    <form id="rastreoForm" class="text-center">
+      <div class="mb-3 col-md-6 mx-auto">
+        <label for="numeroRastreo" class="form-label">Número de Rastreo</label>
+        <input type="text" id="numeroRastreo" class="form-control" placeholder="Ej: DN-2025-0012" required />
+      </div>
+      <button type="submit" class="btn btn-aceptar">
+        <i class="bi bi-search me-2"></i> Consultar Estado
+      </button>
+    </form>
+
+    <div id="resultadoRastreo" class="mt-5 d-none">
+      <h3 class="text-center mb-4">Información de la Denuncia</h3>
+      <div class="card shadow p-4">
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <strong>Nombre del Ciudadano:</strong>
+            <span id="nombreCiudadanoResultado">-</span>
+          </div>
+          <div class="col-md-6">
+            <strong>Correo Electrónico:</strong>
+            <span id="correoCiudadanoResultado">-</span>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <strong>Identificación:</strong>
+            <span id="idCiudadanoResultado">-</span>
+          </div>
+          <div class="col-md-6">
+            <strong>Fecha de creación:</strong>
+            <span id="fechaDenunciaResultado">-</span>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <strong>Fecha de vencimiento:</strong>
+            <span id="fechaVencimientoResultado">-</span>
+          </div>
+          <div class="col-md-6">
+            <strong>Dirección:</strong>
+            <span id="direccionDenunciaResultado">-</span>
+          </div>
+        </div>
+        <div class="mb-3">
+          <strong>Descripción:</strong>
+          <p id="descripcionDenunciaResultado" class="mb-0">-</p>
+        </div>
+        <div class="mb-3">
+          <strong>Categoría:</strong>
+          <span id="categoriaDenunciaResultado">-</span>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <strong>Estado actual:</strong>
+            <span id="estadoDenuncia">-</span>
+          </div>
+          <div class="col-md-6">
+            <strong>Departamento asignado:</strong>
+            <span id="departamentoAsignado">-</span>
+          </div>
+        </div>
+        <div class="mb-3">
+          <strong>Anotaciones:</strong>
+          <p id="anotaciones" class="mb-0 fs-6">-</p>
+        </div>
+        <div class="mb-3">
+          <strong>Días hábiles en trámite:</strong>
+          <span id="diasTramite">-</span>
+        </div>
+        <div class="mb-3" id="archivosAdjuntos">
+          <!-- Evidencia o mensaje -->
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+
+<!-- Modal: Código enviado -->
+<div class="modal fade" id="codigoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header modal-header-verde">
+
+      <h5 class="modal-title">Código Enviado</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        Se ha enviado un código de verificación al correo proporcionado.
+      </div>
+      <div class="modal-footer">
+<!--        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Aceptar</button>-->
+        <button type="button" class="btn btn-modal-aceptar" data-bs-dismiss="modal">Aceptar</button>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Código de denuncia generado -->
+<div class="modal fade" id="ticketModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header modal-header-verde">
+
+      <h5 class="modal-title">Denuncia Enviada</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p><strong>Su número de rastreo es:</strong></p>
+        <h3 id="codigoTicket" class="text-success fw-bold"></h3>
+        <p>Guarde este número para consultar el estado de su denuncia.</p>
+      </div>
+      <div class="modal-footer">
+<!--        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Aceptar</button>-->
+        <button type="button" class="btn btn-modal-aceptar" data-bs-dismiss="modal">Aceptar</button>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Acceso Funcionarios -->
+<div class="modal fade" id="funcionarioModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm">
+    <div class="modal-content">
+      <div class="modal-header modal-header-celeste">
+
+      <h5 class="modal-title">Acceso para Funcionarios</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <form id="loginForm">
+          <div class="mb-3">
+            <label class="form-label">Seleccionar Rol</label>
+            <select id="rol" class="form-select" required>
+              <option value="" selected disabled>Seleccione un rol</option>
+              <option value="plataformista">Plataformista</option>
+              <option value="departamento">Departamento</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-aceptar">Ingresar</button>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
